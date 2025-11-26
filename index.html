@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Secret</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+  :root{
+    --bg1:#0d0f1a; --bg2:#05060a; --card:#0f1120; --accent1:#3d5afe; --accent2:#6b7cff; --text:#e5e7ff;
+  }
+  html,body{height:100%;}
+  body {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 10% 10%, #07102a 0%, var(--bg2) 60%), linear-gradient(180deg,#020214 0%, #05060a 100%);
+    color:var(--text);
+    margin:0; padding:28px; display:flex; align-items:center; justify-content:center;
+  }
+  .container{
+    width:100%; max-width:940px; border-radius:18px; padding:28px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 8px 30px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02); border:1px solid rgba(77,93,255,0.12);
+  }
+  header{display:flex; align-items:center; gap:18px}
+  .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2)); display:flex;align-items:center;justify-content:center;font-weight:700;color:white;box-shadow:0 6px 18px rgba(61,90,254,0.18)}
+  h1{font-size:26px;margin:0;color:#bcd3ff}
+  p.lead{margin:6px 0 0;color:#9fb2ff}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+  .card{background:rgba(10,12,22,0.6); padding:14px;border-radius:12px;border:1px solid rgba(77,93,255,0.06)}
+  h2{margin:0 0 10px 0;color:#cfe0ff;font-size:18px}
+  textarea{width:100%;height:140px;border-radius:10px;padding:12px;font-size:16px;background:#060714;color:var(--text);border:1px solid rgba(77,93,255,0.16);resize:none}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  button{padding:10px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:white;font-weight:600;cursor:pointer;box-shadow:0 8px 18px rgba(61,90,254,0.12);transition:transform .12s ease}
+  button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#cfe0ff}
+  button:active{transform:translateY(1px)}
+  .muted{color:#9aaef5;font-size:13px;margin-top:8px}
+
+  .status{margin-top:12px;padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.02);color:#dbe8ff;font-size:14px}
+  .status.error{border-color:rgba(255,90,90,0.18);color:#ffd6d6}
+  .small{font-size:13px;color:#9fb2ff}
+
+  /* tests area */
+  .tests{margin-top:18px;display:flex;gap:8px;align-items:center}
+
+  @media (max-width:780px){
+    .grid{grid-template-columns:1fr}
+    header{flex-direction:column;align-items:flex-start}
+  }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CS</div>
+      <div>
+        <h1>Encodeur / Décodeur — Code Secret</h1>
+        <p class="lead">Écris ton message, clique <strong>Encoder</strong>. Clique <strong>Décoder</strong> pour revenir. Tout doit être en minuscules pour que le code fonctionne correctement.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Message normal → Code secret</h2>
+        <textarea id="normal" placeholder="Écris ici... (ex: salut)"></textarea>
+        <div class="controls">
+          <button onclick="encoder()">Encoder</button>
+          <button class="secondary" onclick="clearNormal()">Effacer</button>
+          <button onclick="copyNormal()">Copier message</button>
+        </div>
+        <div class="muted">Note: TOUT doit être en minuscules pour que le code fonctionne.</div>
+      </div>
+
+      <div class="card">
+        <h2>Code secret → Message normal</h2>
+        <textarea id="code" placeholder="Ici tu verras le code... (ex: ßæ...)"></textarea>
+        <div class="controls">
+          <button onclick="decoder()">Décoder</button>
+          <button class="secondary" onclick="clearCode()">Effacer</button>
+          <button onclick="copyCode()">Copier code</button>
+        </div>
+        <div class="status" id="status">Prêt.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Tests rapides</h2>
+      <div class="tests">
+        <button onclick="runTest('salut')">Test: salut → encoder→décoder</button>
+        <button onclick="runTest('l n u')">Test: espaces L N U</button>
+        <button onclick="runTest('bonjour les amis')">Test: phrase</button>
+        <div class="small">Les tests remplissent les zones et vérifient round-trip.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// alphabet mapping (minuscule)
+const alphabet = {
+  'a':'æ','b':'∫','c':'¢','d':'ª','e':'∂','f':'ƒ','g':'©','h':'˙','i':'π','j':'∆','k':'˚',
+  'l':'°','m':'µ','n':'<','o':'ø','p':'“','q':'œ','r':'¶','s':'ß','t':'™',
+  'u':'>','v':'√','w':'∑','x':'»','y':'¥','z':'«'
+};
+
+const reverse = Object.fromEntries(Object.entries(alphabet).map(([l,s])=>[s,l]));
+
+function setStatus(text, isError=false){
+  const s = document.getElementById('status');
+  s.textContent = text;
+  s.className = isError ? 'status error' : 'status';
+}
+
+function encoder(){
+  try{
+    const txt = document.getElementById('normal').value.toLowerCase();
+    let out = '';
+    for(const c of txt){ out += alphabet[c] ?? c; }
+    document.getElementById('code').value = out;
+    setStatus('Encodé ✅');
+  }catch(e){
+    setStatus('Erreur pendant l\'encodage: '+e.message, true);
+    console.error(e);
+  }
+}
+
+function decoder(){
+  try{
+    const txt = document.getElementById('code').value;
+    let out = '';
+    for(const c of txt){ out += reverse[c] ?? c; }
+    document.getElementById('normal').value = out;
+    setStatus('Décodé ✅');
+  }catch(e){
+    setStatus('Erreur pendant le décodage: '+e.message, true);
+    console.error(e);
+  }
+}
+
+function clearNormal(){ document.getElementById('normal').value = ''; setStatus('Effacé.'); }
+function clearCode(){ document.getElementById('code').value = ''; setStatus('Effacé.'); }
+
+async function tryCopy(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await navigator.clipboard.writeText(text); return {ok:true, method:'clipboard'};
+    }catch(err){ console.warn('clipboard.writeText failed:', err); }
+  }
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const successful = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(successful) return {ok:true, method:'execCommand'}; else return {ok:false, error:'execCommand returned false'};
+  }catch(e){ return {ok:false, error: e && e.message ? e.message : String(e)}; }
+}
+
+async function copyNormal(){ const txt = document.getElementById('normal').value; if(!txt){ setStatus('Rien à copier.', true); return; } setStatus('Copie en cours...'); const res = await tryCopy(txt); if(res.ok) setStatus('Message normal copié ('+res.method+').'); else setStatus('Impossible de copier: '+(res.error||'permission bloquée'), true); }
+async function copyCode(){ const txt = document.getElementById('code').value; if(!txt){ setStatus('Rien à copier.', true); return; } setStatus('Copie en cours...'); const res = await tryCopy(txt); if(res.ok) setStatus('Code copié ('+res.method+').'); else setStatus('Impossible de copier: '+(res.error||'permission bloquée'), true); }
+
+function runTest(sample){ document.getElementById('normal').value = sample; encoder(); setTimeout(()=>{ const encoded = document.getElementById('code').value; document.getElementById('code').value = encoded; decoder(); const round = document.getElementById('normal').value; const ok = (round.toLowerCase() === sample.toLowerCase()); setStatus('Test '+(ok? 'OK ✅' : 'ECHO MISMATCH ❌')+" — sample: '"+sample+"' — round: '"+round+"'"); },120); }
+(function detectClipboardSupport(){ if(!(navigator.clipboard && navigator.clipboard.writeText)){ const s = document.getElementById('status'); s.textContent = 'Note: API du presse-papiers non disponible — copie utilisera une méthode de secours.'; }})();
+</script>
+</body>
+</html>
